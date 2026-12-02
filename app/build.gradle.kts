@@ -20,7 +20,13 @@ android {
     }
 
     buildTypes {
+        debug {
+            // 10.0.2.2 es el loopback del host visto desde el emulador, contra el backend local.
+            // En dispositivo físico, cambiar a la IP de tu PC en la LAN (ej. "http://192.168.1.50:8080/").
+            buildConfigField("String", "BASE_URL", "\"http://10.0.2.2:8080/\"")
+        }
         release {
+            buildConfigField("String", "BASE_URL", "\"https://credito-tiendas.onrender.com/\"")
             optimization {
                 enable = false
             }
@@ -32,6 +38,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
