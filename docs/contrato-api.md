@@ -46,13 +46,18 @@ vía `WebService.kt`.
 ## Solicitar compra a crédito (US-08)
 
 ### `GET /api/v1/credit-profiles/{id}/purchase-request-eligibility`
-- **Consumido por:** `EligibilityScreen` (pre-chequeo, 4 condiciones)
+- **Consumido por:** `EligibilityScreen` (pre-chequeo)
+- **Response:** `{ eligible: boolean, failures: [string] }` — el backend NO
+  desglosa las 4 condiciones en booleanos separados, solo manda
+  códigos de falla (ej. `HAS_OVERDUE_INSTALLMENTS`). La pantalla
+  traduce esos códigos a texto legible; si no reconoce un código,
+  muestra el texto humanizado del código tal cual.
 
 ### `GET /api/v1/stores/{storeId}/products`
 - **Consumido por:** `RequestCatalogScreen` (solo productos activos)
 
 ### `POST /api/v1/credit-profiles/{id}/purchase-requests`
-- **Request:** `{ items: [{ productoId, cantidad }] }`
+- **Request:** `{ items: [{ productId, quantity }] }`
 - **Consumido por:** `PurchaseRequestViewModel` → `ReviewRequestScreen`
 - **Regla:** si no cumple elegibilidad, el backend responde 422 — la
   app no debe dejar enviar si `EligibilityScreen` ya marcó que no
@@ -72,10 +77,16 @@ vía `WebService.kt`.
 ### `GET /api/v1/credit-profiles/{id}/payment-due?installmentIds=`
 - **Consumido por:** `PaymentViewModel` → `PayScreen` (desglose antes
   de confirmar)
+- **Response:** array plano `[{ installmentId, number, dueDate,
+  daysLate, lateFee, interest, capital, total }]` — sin wrapper, el
+  total exigible se suma en el cliente.
 
 ### `POST /api/v1/credit-profiles/{id}/payments`
-- **Request:** `{ installmentIds: [...] }` — **sin monto**, lo calcula
-  el backend
+- **Request:** `{ installmentIds: [...], paymentDate, paymentMethod,
+  reference? }` — **sin monto**, lo calcula el backend;
+  `paymentDate`/`paymentMethod` son obligatorios (400 si faltan). Hoy
+  la app manda la fecha de hoy y `paymentMethod = "CASH"` fijo —
+  pendiente de UI si el comercio necesita otros métodos.
 - **Consumido por:** `PaymentViewModel` → `PayScreen` (confirmar)
 
 ## Estados de cuenta
