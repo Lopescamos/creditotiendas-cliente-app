@@ -53,7 +53,7 @@ fun StatementsScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(s.period, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = CtText)
-                                Text("Generado ${s.generatedAt.take(10)}", color = CtTextMuted, fontSize = 12.sp)
+                                Text("Corte ${s.cutoffDate.take(10)}", color = CtTextMuted, fontSize = 12.sp)
                             }
                             Column(horizontalAlignment = Alignment.End) {
                                 Text(formatSoles(s.finalBalance), fontWeight = FontWeight.Bold,
