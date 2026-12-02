@@ -68,7 +68,7 @@ fun EligibilityScreen(
                         color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.72f),
                         fontSize = 11.sp, letterSpacing = 1.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(4.dp))
-                    Text(formatSoles(e.availableCredit),
+                    Text(formatSoles(profile?.availableCredit ?: 0.0),
                         color = androidx.compose.ui.graphics.Color.White,
                         fontWeight = FontWeight.Bold, fontSize = 26.sp)
                 }
@@ -76,10 +76,13 @@ fun EligibilityScreen(
                 CtCard {
                     Text("Tu elegibilidad", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = CtText)
                     Spacer(Modifier.height(10.dp))
-                    EligibilityRow("Tu perfil está activo", e.profileActive)
-                    EligibilityRow("Pagaste tu primera compra a tiempo", e.firstSalePaidOnTime)
-                    EligibilityRow("No tienes cuotas vencidas", e.noOverdueInstallments)
-                    EligibilityRow("Tienes crédito disponible", e.withinAvailableCredit)
+                    if (e.eligible) {
+                        EligibilityRow("Cumples las condiciones para solicitar compras a crédito", true)
+                    } else {
+                        e.failures.orEmpty().forEach { code ->
+                            EligibilityRow(humanizeFailure(code), false)
+                        }
+                    }
                 }
 
                 if (!e.eligible) {
@@ -96,6 +99,15 @@ fun EligibilityScreen(
             }
         }
     }
+}
+
+/** El backend solo devuelve códigos (ej. "HAS_OVERDUE_INSTALLMENTS"); los traducimos a un texto legible. */
+private fun humanizeFailure(code: String): String = when (code) {
+    "HAS_OVERDUE_INSTALLMENTS" -> "Tienes cuotas vencidas"
+    "PROFILE_INACTIVE" -> "Tu perfil de crédito no está activo"
+    "FIRST_SALE_NOT_PAID_ON_TIME" -> "Tu primera compra no fue pagada a tiempo"
+    "INSUFFICIENT_AVAILABLE_CREDIT", "CREDIT_LIMIT_EXCEEDED" -> "No tienes crédito disponible suficiente"
+    else -> code.replace('_', ' ').lowercase().replaceFirstChar { it.uppercase() }
 }
 
 @Composable

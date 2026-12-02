@@ -40,7 +40,7 @@ fun RequestCatalogScreen(
     }
 
     val total = cart.sumOf { it.subtotal }
-    val availableCredit = requestVm.eligibility.collectAsState().value?.availableCredit ?: 0.0
+    val availableCredit = profile?.availableCredit ?: 0.0
     val withinLimit = total <= availableCredit
 
     Scaffold(

@@ -38,15 +38,10 @@ class PurchaseRequestViewModelTest {
 
     private fun ctx(): Context = mock()
 
-    private fun eligibility(
-        profile: Boolean = true, firstSale: Boolean = true,
-        noOverdue: Boolean = true, withinLimit: Boolean = true,
-    ) = PurchaseRequestEligibilityResponse(
-        eligible = profile && firstSale && noOverdue && withinLimit,
-        profileActive = profile, firstSalePaidOnTime = firstSale,
-        noOverdueInstallments = noOverdue, withinAvailableCredit = withinLimit,
-        availableCredit = 500.0, failureReasons = emptyList()
-    )
+    // El backend solo expone eligible + los códigos de falla (ej. "HAS_OVERDUE_INSTALLMENTS"),
+    // no un booleano por cada una de las 4 condiciones de US-08.
+    private fun eligibility(eligible: Boolean = true, failures: List<String> = emptyList()) =
+        PurchaseRequestEligibilityResponse(eligible = eligible, failures = failures)
 
     private fun product(id: Long, active: Boolean = true) = ProductResponse(
         id = id, storeId = 10L, name = "Prod-$id", description = null,
@@ -55,10 +50,10 @@ class PurchaseRequestViewModelTest {
     )
 
     private fun createdRequest() = PurchaseRequestResponse(
-        id = 999L, creditProfileId = 1L, storeId = 10L,
-        items = emptyList(), totalAmount = 200.0, status = "PENDING",
-        requestedAt = "2026-11-25", respondedAt = null,
-        rejectionReason = null, generatedSaleId = null
+        id = 999L, creditProfileId = 1L,
+        requestedAt = "2026-11-25", status = "PENDING",
+        rejectionReason = null, respondedAt = null, generatedSaleId = null,
+        totalAmount = 200.0, details = emptyList()
     )
 
     @Test fun `estado inicial vacio`() {
@@ -70,9 +65,9 @@ class PurchaseRequestViewModelTest {
         assertFalse(vm.loading.value)
     }
 
-    // ===== Regla no trivial: las 4 condiciones de elegibilidad =====
+    // ===== Elegibilidad: eligible + lista de códigos de falla =====
 
-    @Test fun `elegibilidad — las 4 condiciones cumplidas devuelve eligible=true`() = runTest(dispatcher) {
+    @Test fun `elegibilidad — sin fallas devuelve eligible=true`() = runTest(dispatcher) {
         val service: WebService = mock {
             onBlocking { checkEligibility(any()) } doReturn Response.success(eligibility())
         }
@@ -83,15 +78,14 @@ class PurchaseRequestViewModelTest {
 
         val e = vm.eligibility.value!!
         assertTrue(e.eligible)
-        assertTrue(e.profileActive)
-        assertTrue(e.firstSalePaidOnTime)
-        assertTrue(e.noOverdueInstallments)
-        assertTrue(e.withinAvailableCredit)
+        assertTrue(e.failures.orEmpty().isEmpty())
     }
 
-    @Test fun `elegibilidad — falta primera compra pagada a tiempo bloquea`() = runTest(dispatcher) {
+    @Test fun `elegibilidad — primera compra no pagada a tiempo bloquea`() = runTest(dispatcher) {
         val service: WebService = mock {
-            onBlocking { checkEligibility(any()) } doReturn Response.success(eligibility(firstSale = false))
+            onBlocking { checkEligibility(any()) } doReturn Response.success(
+                eligibility(eligible = false, failures = listOf("FIRST_SALE_NOT_PAID_ON_TIME"))
+            )
         }
         val vm = PurchaseRequestViewModel(service)
 
@@ -100,12 +94,14 @@ class PurchaseRequestViewModelTest {
 
         val e = vm.eligibility.value!!
         assertFalse(e.eligible)
-        assertFalse(e.firstSalePaidOnTime)
+        assertTrue(e.failures!!.contains("FIRST_SALE_NOT_PAID_ON_TIME"))
     }
 
     @Test fun `elegibilidad — cuotas vencidas impagas bloquea`() = runTest(dispatcher) {
         val service: WebService = mock {
-            onBlocking { checkEligibility(any()) } doReturn Response.success(eligibility(noOverdue = false))
+            onBlocking { checkEligibility(any()) } doReturn Response.success(
+                eligibility(eligible = false, failures = listOf("HAS_OVERDUE_INSTALLMENTS"))
+            )
         }
         val vm = PurchaseRequestViewModel(service)
         vm.checkEligibility(1L, ctx()); advanceUntilIdle()
@@ -114,7 +110,9 @@ class PurchaseRequestViewModelTest {
 
     @Test fun `elegibilidad — fuera del limite bloquea`() = runTest(dispatcher) {
         val service: WebService = mock {
-            onBlocking { checkEligibility(any()) } doReturn Response.success(eligibility(withinLimit = false))
+            onBlocking { checkEligibility(any()) } doReturn Response.success(
+                eligibility(eligible = false, failures = listOf("INSUFFICIENT_AVAILABLE_CREDIT"))
+            )
         }
         val vm = PurchaseRequestViewModel(service)
         vm.checkEligibility(1L, ctx()); advanceUntilIdle()
