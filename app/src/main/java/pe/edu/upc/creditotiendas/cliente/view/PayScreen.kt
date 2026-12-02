@@ -96,7 +96,7 @@ fun PayScreen(
                          fontSize = 12.sp, color = CtTextMuted)
                     Spacer(Modifier.height(6.dp))
                     result!!.allocations.forEach { a ->
-                        Text("Cuota ${a.installmentNumber ?: "?"}  →  mora ${formatSoles(a.lateFeeAmount)}, " +
+                        Text("Cuota #${a.installmentId}  →  mora ${formatSoles(a.lateFeeAmount)}, " +
                              "interés ${formatSoles(a.interestAmount)}, capital ${formatSoles(a.capitalAmount)}",
                              fontSize = 12.sp, color = CtText)
                     }
@@ -109,7 +109,7 @@ fun PayScreen(
                     Text("TOTAL EXIGIBLE COMPLETO", color = Color.White.copy(alpha = 0.75f),
                          fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
                     Spacer(Modifier.height(6.dp))
-                    Text(formatSoles(due?.totalAmount ?: 0.0), color = Color.White,
+                    Text(formatSoles(due?.sumOf { it.total } ?: 0.0), color = Color.White,
                          fontSize = 28.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(4.dp))
                     Text("Pendiente según estado de cuenta", color = Color.White.copy(alpha = 0.72f),
@@ -122,15 +122,15 @@ fun PayScreen(
                     if (due == null) {
                         Text("Cargando desglose…", color = CtTextMuted, fontSize = 13.sp)
                     } else {
-                        val cap = due!!.items.sumOf { it.capital }
-                        val intr = due!!.items.sumOf { it.interest }
-                        val mora = due!!.items.sumOf { it.lateFee }
+                        val cap = due!!.sumOf { it.capital }
+                        val intr = due!!.sumOf { it.interest }
+                        val mora = due!!.sumOf { it.lateFee }
                         BreakdownLine("Capital", cap)
                         BreakdownLine("Interés ordinario", intr)
                         BreakdownLine("Mora · interés moratorio", mora, highlight = mora > 0)
                         Spacer(Modifier.height(10.dp))
                         Text("Fecha pactada de pago", color = CtTextMuted, fontSize = 12.sp)
-                        val firstDue = due!!.items.firstOrNull()?.dueDate?.take(10) ?: "Según acuerdo"
+                        val firstDue = due!!.firstOrNull()?.dueDate?.take(10) ?: "Según acuerdo"
                         Text(firstDue, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = CtText)
                     }
                 }
@@ -150,7 +150,7 @@ fun PayScreen(
                         val ids = installments.filter { it.status == "PENDING" || it.status == "OVERDUE" }.map { it.id }
                         if (ids.isNotEmpty()) payVm.confirmPayment(p.id, ids, context)
                     },
-                    enabled = due != null && !loading && (due!!.items.isNotEmpty()),
+                    enabled = due != null && !loading && (due!!.isNotEmpty()),
                     loading = loading,
                 )
             }

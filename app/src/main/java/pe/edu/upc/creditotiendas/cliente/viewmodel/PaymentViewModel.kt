@@ -6,19 +6,22 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import pe.edu.upc.creditotiendas.cliente.model.beans.PaymentDueResponse
+import pe.edu.upc.creditotiendas.cliente.model.beans.InstallmentPaymentDueResponse
 import pe.edu.upc.creditotiendas.cliente.model.beans.PaymentResponse
 import pe.edu.upc.creditotiendas.cliente.model.beans.RegisterPaymentRequest
 import pe.edu.upc.creditotiendas.cliente.model.client.RetrofitClient
 import pe.edu.upc.creditotiendas.cliente.model.response.WebService
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class PaymentViewModel(private val webService: WebService? = null) : ViewModel() {
 
     private fun service(context: Context): WebService =
         webService ?: RetrofitClient.create(context)
 
-    private val _due = MutableStateFlow<PaymentDueResponse?>(null)
-    val due: StateFlow<PaymentDueResponse?> = _due
+    private val _due = MutableStateFlow<List<InstallmentPaymentDueResponse>?>(null)
+    val due: StateFlow<List<InstallmentPaymentDueResponse>?> = _due
 
     private val _result = MutableStateFlow<PaymentResponse?>(null)
     val result: StateFlow<PaymentResponse?> = _result
@@ -42,12 +45,18 @@ class PaymentViewModel(private val webService: WebService? = null) : ViewModel()
         }
     }
 
-    fun confirmPayment(profileId: Long, installmentIds: List<Long>, context: Context) {
+    fun confirmPayment(
+        profileId: Long,
+        installmentIds: List<Long>,
+        context: Context,
+        paymentMethod: String = "CASH",
+    ) {
         viewModelScope.launch {
             _loading.value = true; _error.value = null
             try {
+                val today = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
                 val resp = service(context)
-                    .registerPayment(profileId, RegisterPaymentRequest(installmentIds))
+                    .registerPayment(profileId, RegisterPaymentRequest(installmentIds, today, paymentMethod))
                 if (resp.isSuccessful) _result.value = resp.body()
                 else _error.value = when (resp.code()) {
                     422 -> "El pago no cubre el monto íntegro exigible."

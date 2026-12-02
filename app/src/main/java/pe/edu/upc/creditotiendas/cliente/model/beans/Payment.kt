@@ -1,28 +1,25 @@
 package pe.edu.upc.creditotiendas.cliente.model.beans
 
-data class PaymentDueBreakdown(
+data class InstallmentPaymentDueResponse(
     val installmentId: Long,
-    val installmentNumber: Int,
+    val number: Int,
     val dueDate: String,
-    val capital: Double,
-    val interest: Double,
+    val daysLate: Int,
     val lateFee: Double,
-    val daysOverdue: Int,
+    val interest: Double,
+    val capital: Double,
     val total: Double
 )
 
-data class PaymentDueResponse(
-    val creditProfileId: Long,
-    val asOf: String,
-    val items: List<PaymentDueBreakdown>,
-    val totalAmount: Double
+data class RegisterPaymentRequest(
+    val installmentIds: List<Long>,
+    val paymentDate: String,
+    val paymentMethod: String,
+    val reference: String? = null
 )
-
-data class RegisterPaymentRequest(val installmentIds: List<Long>)
 
 data class PaymentAllocation(
     val installmentId: Long,
-    val installmentNumber: Int?,
     val lateFeeAmount: Double,
     val interestAmount: Double,
     val capitalAmount: Double
@@ -31,8 +28,10 @@ data class PaymentAllocation(
 data class PaymentResponse(
     val id: Long,
     val creditProfileId: Long,
-    val creditSaleId: Long,
-    val paymentDate: String,
     val totalAmount: Double,
+    val paymentDate: String,
+    val paymentMethod: String?,
+    val reference: String?,
+    val registeredAt: String?,
     val allocations: List<PaymentAllocation>
 )
