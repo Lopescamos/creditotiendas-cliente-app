@@ -127,7 +127,7 @@ fun MyAccountScreen(
                 else -> {
                     val salesItems = sales.take(3).map { s ->
                         MovementItem("C", "Compra a crédito",
-                            "${s.saleDate ?: ""} · ${s.items?.size ?: 0} productos",
+                            "${s.saleDate ?: ""} · ${s.details?.size ?: 0} productos",
                             formatSoles(s.totalAmount),
                             when (s.status) {
                                 "ACTIVE" -> "Activa" to BadgeType.Warning
@@ -140,7 +140,7 @@ fun MyAccountScreen(
                     }
                     val payItems = payments.take(3).map { p ->
                         MovementItem("P", "Pago registrado",
-                            "${p.paymentDate.take(10)} · venta #${p.creditSaleId}",
+                            "${p.paymentDate.take(10)} · pago #${p.id}",
                             formatSoles(p.totalAmount),
                             "Pagado" to BadgeType.Success, onClick = null)
                     }
