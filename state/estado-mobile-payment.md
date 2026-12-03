@@ -65,3 +65,21 @@ Cubre:
   `TextField` de monto** — habría cerrado la regla por ambos lados
   (dato + UI). Pendiente si el tiempo sobra; hoy la regla queda
   cubierta por el lado del VM/dato que es donde más fácil se rompe.
+
+## Actualizaciones post-cierre
+
+- **Selector de método de pago**: `PayScreen` agregó un selector (ya
+  no manda `paymentMethod = "CASH"` fijo); sigue sin mandar monto.
+- **Encabezado con nombre de tienda**: `PayScreen` muestra
+  `profile?.storeName ?: "Tienda {storeId}"` en vez de siempre
+  `"Tienda {storeId}"` — mismo cambio que `MyAccountScreen` (ver
+  `state/estado-mobile-store-name.md`).
+- **Tab bar**: recibe `onTabSelect` centralizado en vez de decidir
+  navegación por su cuenta (antes navegaba mal al tab de Ayuda — ver
+  `state/estado-mobile-navigation.md`); además recarga el desglose al
+  volver a la pantalla (`LifecycleResumeEffect`).
+- **Tests**: el test de "sin monto editable" se ajustó porque el
+  compilador de Compose agrega un campo estático `$stable` a
+  `RegisterPaymentRequest` que el filtro de reflexión original no
+  excluía (ver `state/estado-mobile-project-setup.md`, sección de
+  tests).

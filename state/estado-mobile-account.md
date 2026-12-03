@@ -65,3 +65,18 @@ Cubre:
   cards por tienda) — pendiente si el tiempo sobra al final.
 - `loadStatements` se verifica indirectamente por el patrón; no tiene
   test propio porque reutiliza exactamente la misma estructura.
+
+## Actualizaciones post-cierre
+
+- **Nombre real de la tienda** (cierra pendiente #5): `CreditProfileResponse`
+  ahora trae `storeName`; `MyAccountScreen` lo muestra en vez de
+  `"Tienda {storeId}"` (fallback si viniera `null`). Detalle completo
+  en `state/estado-mobile-store-name.md`.
+- **Recarga automática al volver a la pantalla**: `MyAccountScreen`
+  usa `LifecycleResumeEffect` (vía `lifecycle-runtime-compose`, ver
+  `state/estado-mobile-navigation.md`) para recargar el perfil
+  seleccionado al regresar desde otra pantalla, no solo al entrar la
+  primera vez.
+- **Tab bar**: ya no decide navegación por su cuenta — recibe
+  `onTabSelect` y lo reenvía a `selectTab()` centralizado en
+  `Navigate.kt` (ver fix en `state/estado-mobile-navigation.md`).

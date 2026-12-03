@@ -56,3 +56,9 @@ Cubre:
   cubre la lógica de red; el render del cronograma y la navegación a
   ayuda son thin UI. Se podría agregar con `createComposeRule` si el
   tiempo sobra.
+
+## Actualizaciones post-cierre
+
+- **Tab bar y recarga**: `InstallmentsScreen` usa `onTabSelect`
+  centralizado (`state/estado-mobile-navigation.md`) y recarga el
+  plan de cuotas al volver a la pantalla (`LifecycleResumeEffect`).

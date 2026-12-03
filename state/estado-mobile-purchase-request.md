@@ -104,3 +104,15 @@ Cubre:
 - Tests de `addToCart`/`updateQty`/`clearCart` como unidades puras —
   se ejercen indirectamente en el test de `submit` exitoso. No se
   agregan tests dedicados para mantener el set compacto.
+
+## Actualizaciones post-cierre
+
+- **Códigos reales de `EligibilityFailures`**: los códigos que
+  `EligibilityScreen` traducía a texto legible no coincidían con los
+  que realmente manda el backend; se corrigieron contra el contrato
+  verificado (ver `docs/contrato-api.md`).
+- **Tab bar y recarga**: `EligibilityScreen` y `RequestCatalogScreen`
+  recibían el tab bar pero no hacían nada al tocarlo; ahora usan
+  `onTabSelect` centralizado (`state/estado-mobile-navigation.md`) y
+  recargan elegibilidad/catálogo al volver a la pantalla
+  (`LifecycleResumeEffect`).

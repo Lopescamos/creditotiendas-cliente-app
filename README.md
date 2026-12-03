@@ -84,8 +84,10 @@ Render (plan free) duerme la instancia tras un rato sin tráfico — la primera 
 
 ### Requisitos
 - Android Studio Ladybug o más reciente
-- JDK 17
-- minSdk 26 (Android 8.0+), targetSdk 35
+- JDK 17+ para correr Gradle (los tests unitarios corren siempre en JDK 21 vía
+  toolchain — Gradle lo descarga solo si no lo tienes instalado, gracias al
+  plugin `foojay-resolver-convention` en `settings.gradle.kts`)
+- minSdk 24 (Android 7.0+), targetSdk 37
 
 ### Compilar
 

@@ -73,3 +73,15 @@ por su cuenta. Efecto secundario esperado y aceptado: cambiar de tab
 ya no apila pantallas (p. ej. ir de "Plan de cuotas" a "Ayuda" ya no
 deja "Plan de cuotas" debajo en el back stack) — es el comportamiento
 estándar de una bottom nav, no un breadcrumb.
+
+## Fix — recarga al volver a la pantalla (post-cierre de rama)
+
+Se agregó la dependencia `lifecycle-runtime-compose` (`app/build.gradle.kts`)
+para usar `LifecycleResumeEffect`. Cada pantalla principal
+(`MyAccountScreen`, `InstallmentsScreen`, `EligibilityScreen` /
+`RequestCatalogScreen`, `PayScreen`, `StatementsScreen`) ahora recarga
+sus datos al volver a foco (no solo al entrar la primera vez), porque
+antes el `StateFlow` quedaba con el valor de la última visita aunque
+el backend hubiera cambiado entre medio (p. ej. un pago registrado en
+otra sesión). `StatementsScreen` además agregó pull-to-refresh manual.
+`HelpScreen` no necesitó esto por ser contenido estático.

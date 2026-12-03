@@ -35,3 +35,9 @@ N/A — no hay estado reactivo, solo texto estático.
 
 Si en el futuro la pantalla pasa a consumir contenido del backend
 (p. ej. markdown servido), hay que agregar tests de carga aquí.
+
+## Actualizaciones post-cierre
+
+- **Tab bar**: `HelpScreen` hacía `onBack()` para cualquier tab que
+  no fuera el propio (rompía Ayuda↔otros tabs); ahora usa
+  `onTabSelect` centralizado (`state/estado-mobile-navigation.md`).

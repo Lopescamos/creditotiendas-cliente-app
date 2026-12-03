@@ -40,3 +40,9 @@ Cubre:
 - Test de UI Compose de `StatementsScreen`. La pantalla es un
   listado thin sobre el `StateFlow`; el valor agregado de tests de
   UI aquí es bajo.
+
+## Actualizaciones post-cierre
+
+- **Pull-to-refresh**: `StatementsScreen` agregó gesto de
+  pull-to-refresh y recarga automática al volver a la pantalla
+  (`LifecycleResumeEffect`, ver `state/estado-mobile-navigation.md`).
