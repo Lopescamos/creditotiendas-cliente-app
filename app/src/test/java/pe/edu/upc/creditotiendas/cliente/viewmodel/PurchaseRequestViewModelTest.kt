@@ -20,7 +20,7 @@ import org.junit.Before
 import org.junit.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.doReturn
-import org.mockito.kotlin.doThrow
+import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.mock
 import pe.edu.upc.creditotiendas.cliente.model.beans.ProductResponse
 import pe.edu.upc.creditotiendas.cliente.model.beans.PurchaseRequestEligibilityResponse
@@ -181,7 +181,7 @@ class PurchaseRequestViewModelTest {
 
     @Test fun `submit con excepcion de red no se queda en loading`() = runTest(dispatcher) {
         val service: WebService = mock {
-            onBlocking { createPurchaseRequest(any(), any()) } doThrow java.io.IOException("offline")
+            onBlocking { createPurchaseRequest(any(), any()) } doAnswer { throw java.io.IOException("offline") }
         }
         val vm = PurchaseRequestViewModel(service)
         vm.addToCart(product(1))

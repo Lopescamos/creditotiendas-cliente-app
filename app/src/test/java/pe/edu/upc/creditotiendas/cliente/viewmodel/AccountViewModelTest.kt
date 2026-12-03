@@ -20,7 +20,7 @@ import org.junit.Before
 import org.junit.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.doReturn
-import org.mockito.kotlin.doThrow
+import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.mock
 import pe.edu.upc.creditotiendas.cliente.model.beans.CreditProfileResponse
 import pe.edu.upc.creditotiendas.cliente.model.response.WebService
@@ -111,7 +111,7 @@ class AccountViewModelTest {
 
     @Test fun `loadProfiles con excepcion de red no se queda en loading`() = runTest(dispatcher) {
         val service: WebService = mock {
-            onBlocking { myCreditProfiles() } doThrow java.io.IOException("offline")
+            onBlocking { myCreditProfiles() } doAnswer { throw java.io.IOException("offline") }
         }
         val vm = AccountViewModel(service)
 

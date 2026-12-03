@@ -1,3 +1,6 @@
+import org.gradle.jvm.toolchain.JavaLanguageVersion
+import org.gradle.jvm.toolchain.JavaToolchainService
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -79,4 +82,16 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+}
+
+// mockito-core 5.11.0 trae un ByteBuddy que no reconoce el bytecode de JDKs muy
+// nuevos (ej. JDK 26) y los tests unitarios fallan con MockitoException al
+// mockear cualquier clase. Fijamos el JVM que ejecuta los tests a una LTS que
+// sí soporta, sin tocar el JDK con el que corre el resto del build.
+tasks.withType<Test>().configureEach {
+    javaLauncher.set(
+        project.extensions.getByType<JavaToolchainService>().launcherFor {
+            languageVersion.set(JavaLanguageVersion.of(21))
+        }
+    )
 }

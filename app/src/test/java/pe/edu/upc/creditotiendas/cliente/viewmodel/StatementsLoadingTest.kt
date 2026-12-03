@@ -16,7 +16,7 @@ import org.junit.Before
 import org.junit.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.doReturn
-import org.mockito.kotlin.doThrow
+import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.mock
 import pe.edu.upc.creditotiendas.cliente.model.beans.AccountStatementResponse
 import pe.edu.upc.creditotiendas.cliente.model.response.WebService
@@ -60,7 +60,7 @@ class StatementsLoadingTest {
 
     @Test fun `loadStatements con excepcion de red no bloquea la pantalla`() = runTest(dispatcher) {
         val service: WebService = mock {
-            onBlocking { statementsByProfile(any()) } doThrow java.io.IOException("offline")
+            onBlocking { statementsByProfile(any()) } doAnswer { throw java.io.IOException("offline") }
         }
         val vm = AccountViewModel(service)
 

@@ -20,7 +20,7 @@ import org.junit.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.doReturn
-import org.mockito.kotlin.doThrow
+import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verifyBlocking
 import pe.edu.upc.creditotiendas.cliente.model.beans.InstallmentPaymentDueResponse
@@ -97,8 +97,11 @@ class PaymentViewModelTest {
         verifyBlocking(service) { registerPayment(any(), captor.capture()) }
         val sent = captor.firstValue
         assertEquals(listOf(10L, 11L), sent.installmentIds)
+        // El compilador de Compose le agrega un campo estático `$stable` a toda
+        // data class del módulo (no es `synthetic` para reflexión, así que ese
+        // filtro no basta); nos quedamos solo con las propiedades de instancia.
         val props = RegisterPaymentRequest::class.java.declaredFields
-            .filter { !it.isSynthetic }
+            .filter { !it.isSynthetic && !java.lang.reflect.Modifier.isStatic(it.modifiers) }
             .map { it.name }
             .toSet()
         assertEquals(setOf("installmentIds", "paymentDate", "paymentMethod", "reference"), props)
@@ -125,7 +128,7 @@ class PaymentViewModelTest {
 
     @Test fun `confirmPayment con excepcion de red no se queda en loading`() = runTest(dispatcher) {
         val service: WebService = mock {
-            onBlocking { registerPayment(any(), any()) } doThrow java.io.IOException("offline")
+            onBlocking { registerPayment(any(), any()) } doAnswer { throw java.io.IOException("offline") }
         }
         val vm = PaymentViewModel(service)
 
