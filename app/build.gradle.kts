@@ -21,9 +21,10 @@ android {
 
     buildTypes {
         debug {
-            // 10.0.2.2 es el loopback del host visto desde el emulador, contra el backend local.
-            // En dispositivo físico, cambiar a la IP de tu PC en la LAN (ej. "http://192.168.1.50:8080/").
-            buildConfigField("String", "BASE_URL", "\"http://10.0.2.2:8080/\"")
+            // IP LAN de la PC donde corre el Docker local — funciona desde el emulador
+            // (también ve la LAN del host) y desde un celular físico en la misma WiFi.
+            // Si cambias de red, actualiza esta IP (ipconfig -> adaptador Wi-Fi).
+            buildConfigField("String", "BASE_URL", "\"http://10.222.109.154:8080/\"")
         }
         release {
             buildConfigField("String", "BASE_URL", "\"https://credito-tiendas.onrender.com/\"")
