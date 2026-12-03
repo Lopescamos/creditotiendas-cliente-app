@@ -19,7 +19,7 @@ import org.junit.Before
 import org.junit.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.doReturn
-import org.mockito.kotlin.doThrow
+import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.mock
 import pe.edu.upc.creditotiendas.cliente.model.beans.InstallmentResponse
 import pe.edu.upc.creditotiendas.cliente.model.response.WebService
@@ -83,7 +83,7 @@ class InstallmentsLoadingTest {
 
     @Test fun `loadInstallments con excepcion de red deja error mostrable`() = runTest(dispatcher) {
         val service: WebService = mock {
-            onBlocking { installmentsBySale(any()) } doThrow java.io.IOException("offline")
+            onBlocking { installmentsBySale(any()) } doAnswer { throw java.io.IOException("offline") }
         }
         val vm = AccountViewModel(service)
 

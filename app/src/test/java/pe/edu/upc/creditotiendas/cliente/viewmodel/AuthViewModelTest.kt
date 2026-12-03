@@ -22,7 +22,7 @@ import org.junit.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.doReturn
-import org.mockito.kotlin.doThrow
+import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.mock
 import pe.edu.upc.creditotiendas.cliente.model.beans.SignInRequest
 import pe.edu.upc.creditotiendas.cliente.model.beans.SignInResponse
@@ -118,7 +118,7 @@ class AuthViewModelTest {
 
     @Test fun `signIn con excepcion de red deja error mostrable y no loading infinito`() = runTest(dispatcher) {
         val service: WebService = mock {
-            onBlocking { signIn(any<SignInRequest>()) } doThrow java.io.IOException("offline")
+            onBlocking { signIn(any<SignInRequest>()) } doAnswer { throw java.io.IOException("offline") }
         }
         val vm = AuthViewModel(service)
 
