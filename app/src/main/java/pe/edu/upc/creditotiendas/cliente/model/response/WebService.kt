@@ -63,7 +63,7 @@ interface WebService {
     suspend fun paymentDue(
         @Path("id") id: Long,
         @Query("installmentIds") installmentIds: String
-    ): Response<PaymentDueResponse>
+    ): Response<List<InstallmentPaymentDueResponse>>
 
     // US-10: pagar íntegro (el backend calcula el monto, no se manda)
     @POST("api/v1/credit-profiles/{id}/payments")

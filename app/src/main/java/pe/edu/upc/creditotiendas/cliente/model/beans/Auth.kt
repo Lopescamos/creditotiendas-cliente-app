@@ -6,12 +6,11 @@ data class SignInRequest(val email: String, val password: String)
 data class SignInResponse(
     val id: Long,
     val email: String,
-    val fullName: String?,
     val firstName: String?,
     val lastName: String?,
     val role: String,
-    val token: String,
-    val storeIds: List<Long>?
+    val storeIds: List<Long>?,
+    val token: String
 )
 
 data class MeResponse(

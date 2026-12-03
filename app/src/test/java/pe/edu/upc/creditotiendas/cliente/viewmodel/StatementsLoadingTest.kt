@@ -37,10 +37,10 @@ class StatementsLoadingTest {
     private fun ctx(): Context = mock()
 
     private fun stmt(period: String, finalBalance: Double) = AccountStatementResponse(
-        id = 1L, creditProfileId = 1L, period = period,
+        id = 1L, creditProfileId = 1L, period = period, cutoffDate = "2026-11-25",
         previousBalance = 0.0, periodPurchases = 200.0, periodPayments = 100.0,
         periodInterest = 10.0, periodLateFees = 0.0,
-        finalBalance = finalBalance, generatedAt = "2026-11-25"
+        finalBalance = finalBalance, details = emptyList()
     )
 
     @Test fun `loadStatements exitoso expone la lista por periodo`() = runTest(dispatcher) {

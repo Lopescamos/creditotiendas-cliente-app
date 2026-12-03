@@ -53,9 +53,9 @@ class AuthViewModelTest {
     }
 
     private fun clientBody() = SignInResponse(
-        id = 1L, email = "c@ct.pe", fullName = "Cliente Demo",
+        id = 1L, email = "c@ct.pe",
         firstName = "Cliente", lastName = "Demo",
-        role = "CLIENT", token = "jwt-token", storeIds = listOf(10L)
+        role = "CLIENT", storeIds = listOf(10L), token = "jwt-token"
     )
 
     @Test fun `estado inicial es vacio y sin loading`() {

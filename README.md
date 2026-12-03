@@ -74,9 +74,12 @@ GET    /api/v1/credit-profiles/{id}/account-statements         (US-06)
 
 ### Correr en el emulador Android
 
-El backend se espera en `http://10.0.2.2:8080` (la IP de loopback del host, vista desde el emulador). Si corres en un dispositivo físico, cambia la constante `BASE_URL` en `RetrofitClient.kt` a la IP de tu PC en la LAN (ej. `http://192.168.1.50:8080/`).
+El `BASE_URL` se define por build type (`buildConfigField` en `app/build.gradle.kts`), no como constante fija:
 
-Si usas la IP de LAN, además agrega la configuración `network_security_config` para permitir tráfico cleartext a esa IP, o habilita HTTPS en el backend.
+- **debug** → `http://10.0.2.2:8080/` (loopback del host visto desde el emulador, contra tu backend local). Si corres en un dispositivo físico, cambia ese valor a la IP de tu PC en la LAN (ej. `http://192.168.1.50:8080/`).
+- **release** → `https://credito-tiendas.onrender.com/` (backend desplegado).
+
+El tráfico cleartext (HTTP, no HTTPS) solo está permitido en la variante **debug** (`network_security_config` en `src/debug/res/xml/`); release exige HTTPS.
 
 ### Requisitos
 - Android Studio Ladybug o más reciente

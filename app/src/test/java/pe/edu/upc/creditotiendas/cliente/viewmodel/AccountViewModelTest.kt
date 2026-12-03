@@ -37,13 +37,14 @@ class AccountViewModelTest {
     private fun ctx(): Context = mock()
 
     private fun profile(id: Long, storeId: Long) = CreditProfileResponse(
-        id = id, storeId = storeId, clientUserId = 1L,
-        clientFullName = "Cliente", clientDocument = "12345678",
-        currencyId = 1L, creditLimit = 1000.0, availableCredit = 500.0,
-        interestRate = 0.02, interestRateType = "EFFECTIVE",
+        id = id, userId = 1L,
+        clientFullName = "Cliente", clientEmail = "cliente@example.com",
+        storeId = storeId,
+        interestRate = 0.02, rateType = "EFFECTIVE",
         capitalizationPeriod = "MONTHLY", lateInterestRate = 0.05,
-        lateInterestRateType = "EFFECTIVE", maxTermDays = 90,
-        cutoffDay = 15, paymentDay = 30, status = "ACTIVE"
+        lateInterestRateType = "EFFECTIVE", currencyId = 1L,
+        creditLimit = 1000.0, availableCredit = 500.0,
+        maxTermDays = 90, cutoffDay = 15, paymentDay = 30, active = true
     )
 
     @Test fun `estado inicial vacio`() {

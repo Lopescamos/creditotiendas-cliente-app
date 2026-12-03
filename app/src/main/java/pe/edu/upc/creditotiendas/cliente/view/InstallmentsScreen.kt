@@ -53,7 +53,7 @@ fun InstallmentsScreen(
 
             CtCard(dark = true) {
                 val remaining = installments.filter { it.status == "PENDING" || it.status == "OVERDUE" }
-                    .sumOf { it.installmentAmount }
+                    .sumOf { it.fixedInstallment }
                 Text("Saldo restante de esta venta", color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.72f),
                      fontSize = 12.sp)
                 Spacer(Modifier.height(6.dp))
@@ -76,7 +76,7 @@ fun InstallmentsScreen(
                     CtCard {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("Cuota ${inst.installmentNumber} / ${installments.size}",
+                                Text("Cuota ${inst.number} / ${installments.size}",
                                      fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = CtText)
                                 Text("Vence ${inst.dueDate.take(10)}", color = CtTextMuted, fontSize = 12.sp)
                             }
@@ -92,7 +92,7 @@ fun InstallmentsScreen(
                         Spacer(Modifier.height(12.dp))
                         BreakdownRow("Capital", formatSoles(inst.capital))
                         BreakdownRow("Interés", formatSoles(inst.interest))
-                        BreakdownRow("Cuota fija", formatSoles(inst.installmentAmount), bold = true)
+                        BreakdownRow("Cuota fija", formatSoles(inst.fixedInstallment), bold = true)
                         BreakdownRow("Saldo remanente", formatSoles(inst.remainingBalance))
                     }
                 }

@@ -53,7 +53,7 @@ class AuthViewModel(private val webService: WebService? = null) : ViewModel() {
                         .putLong(RetrofitClient.KEY_USER_ID, body.id)
                         .putString(RetrofitClient.KEY_USER_EMAIL, body.email)
                         .putString(RetrofitClient.KEY_USER_NAME,
-                            body.fullName ?: "${body.firstName.orEmpty()} ${body.lastName.orEmpty()}".trim())
+                            "${body.firstName.orEmpty()} ${body.lastName.orEmpty()}".trim())
                         .apply()
                     _user.value = body
                     _signedIn.value = true

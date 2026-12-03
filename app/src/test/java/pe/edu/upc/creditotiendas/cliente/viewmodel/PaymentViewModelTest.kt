@@ -15,19 +15,16 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import org.mockito.ArgumentCaptor
 import org.mockito.kotlin.any
 import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.doThrow
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verifyBlocking
+import pe.edu.upc.creditotiendas.cliente.model.beans.InstallmentPaymentDueResponse
 import pe.edu.upc.creditotiendas.cliente.model.beans.PaymentAllocation
-import pe.edu.upc.creditotiendas.cliente.model.beans.PaymentDueBreakdown
-import pe.edu.upc.creditotiendas.cliente.model.beans.PaymentDueResponse
 import pe.edu.upc.creditotiendas.cliente.model.beans.PaymentResponse
 import pe.edu.upc.creditotiendas.cliente.model.beans.RegisterPaymentRequest
 import pe.edu.upc.creditotiendas.cliente.model.response.WebService
@@ -43,26 +40,22 @@ class PaymentViewModelTest {
 
     private fun ctx(): Context = mock()
 
-    private fun dueResponse() = PaymentDueResponse(
-        creditProfileId = 1L, asOf = "2026-11-25",
-        items = listOf(
-            PaymentDueBreakdown(
-                installmentId = 10L, installmentNumber = 1,
-                dueDate = "2026-11-10", capital = 80.0, interest = 15.0,
-                lateFee = 5.0, daysOverdue = 2, total = 100.0
-            )
-        ),
-        totalAmount = 100.0
+    private fun dueResponse() = listOf(
+        InstallmentPaymentDueResponse(
+            installmentId = 10L, number = 1,
+            dueDate = "2026-11-10", daysLate = 2,
+            lateFee = 5.0, interest = 15.0, capital = 80.0, total = 100.0
+        )
     )
 
     private fun paymentResponse() = PaymentResponse(
-        id = 500L, creditProfileId = 1L, creditSaleId = 1L,
-        paymentDate = "2026-11-25", totalAmount = 100.0,
+        id = 500L, creditProfileId = 1L, totalAmount = 100.0,
+        paymentDate = "2026-11-25", paymentMethod = "CASH", reference = null,
+        registeredAt = "2026-11-25T00:00:00Z",
         allocations = listOf(
             PaymentAllocation(
-                installmentId = 10L, installmentNumber = 1,
-                lateFeeAmount = 5.0, interestAmount = 15.0,
-                capitalAmount = 80.0
+                installmentId = 10L,
+                lateFeeAmount = 5.0, interestAmount = 15.0, capitalAmount = 80.0
             )
         )
     )
@@ -89,7 +82,7 @@ class PaymentViewModelTest {
         assertFalse(vm.loading.value)
     }
 
-    @Test fun `confirmPayment envia solo installmentIds — nunca un monto editable`() = runTest(dispatcher) {
+    @Test fun `confirmPayment envia installmentIds — nunca un monto editable`() = runTest(dispatcher) {
         val service: WebService = mock {
             onBlocking { registerPayment(any(), any()) } doReturn Response.success(paymentResponse())
         }
@@ -98,17 +91,17 @@ class PaymentViewModelTest {
         vm.confirmPayment(profileId = 1L, installmentIds = listOf(10L, 11L), context = ctx())
         advanceUntilIdle()
 
-        // Verifica que el body enviado al endpoint es exactamente RegisterPaymentRequest
-        // con installmentIds — su forma de dato no tiene campo de monto.
+        // Verifica el body enviado: installmentIds más los metadatos que exige el backend
+        // (fecha y método de pago) — nunca un campo de monto.
         val captor = argumentCaptor<RegisterPaymentRequest>()
         verifyBlocking(service) { registerPayment(any(), captor.capture()) }
         val sent = captor.firstValue
         assertEquals(listOf(10L, 11L), sent.installmentIds)
-        // Confirmación estructural: RegisterPaymentRequest solo tiene un campo (installmentIds).
         val props = RegisterPaymentRequest::class.java.declaredFields
             .filter { !it.isSynthetic }
             .map { it.name }
-        assertEquals(listOf("installmentIds"), props)
+            .toSet()
+        assertEquals(setOf("installmentIds", "paymentDate", "paymentMethod", "reference"), props)
 
         assertNotNull(vm.result.value)
         assertEquals(100.0, vm.result.value!!.totalAmount, 0.0)

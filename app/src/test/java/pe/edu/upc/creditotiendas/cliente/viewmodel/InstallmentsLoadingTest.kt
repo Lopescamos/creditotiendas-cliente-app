@@ -41,10 +41,10 @@ class InstallmentsLoadingTest {
     private fun ctx(): Context = mock()
 
     private fun inst(n: Int, status: String, amount: Double = 100.0) = InstallmentResponse(
-        id = n.toLong(), creditSaleId = 1L, creditProfileId = 1L,
-        installmentNumber = n, dueDate = "2026-11-${10 + n}",
-        capital = 80.0, interest = 20.0, installmentAmount = amount,
-        remainingBalance = 500.0 - n * 100.0, status = status, paidAt = null
+        id = n.toLong(), creditSaleId = 1L,
+        number = n, dueDate = "2026-11-${10 + n}",
+        capital = 80.0, interest = 20.0, fixedInstallment = amount,
+        remainingBalance = 500.0 - n * 100.0, status = status, paymentDate = null
     )
 
     @Test fun `loadInstallments exitoso expone snapshot tal cual`() = runTest(dispatcher) {

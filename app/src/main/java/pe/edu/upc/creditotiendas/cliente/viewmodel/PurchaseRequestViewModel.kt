@@ -92,7 +92,7 @@ class PurchaseRequestViewModel(private val webService: WebService? = null) : Vie
             _loading.value = true; _error.value = null
             try {
                 val items = _cart.value.map {
-                    SaleLineItem(it.product.id, it.product.name, it.quantity, it.product.creditPrice)
+                    PurchaseRequestItem(it.product.id, it.quantity)
                 }
                 val resp = service(context)
                     .createPurchaseRequest(profileId, CreatePurchaseRequest(items))

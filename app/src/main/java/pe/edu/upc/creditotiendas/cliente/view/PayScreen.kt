@@ -1,7 +1,10 @@
 package pe.edu.upc.creditotiendas.cliente.view
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -9,6 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -17,6 +21,16 @@ import androidx.compose.ui.unit.sp
 import pe.edu.upc.creditotiendas.cliente.ui.theme.*
 import pe.edu.upc.creditotiendas.cliente.viewmodel.AccountViewModel
 import pe.edu.upc.creditotiendas.cliente.viewmodel.PaymentViewModel
+
+/** PaymentMethods del backend — mismos nombres del enum, en mayúsculas. */
+private val PAYMENT_METHODS = listOf(
+    "CASH" to "Efectivo",
+    "BANK_TRANSFER" to "Transferencia bancaria",
+    "YAPE" to "Yape",
+    "PLIN" to "Plin",
+    "DEBIT_CARD" to "Tarjeta de débito",
+    "CREDIT_CARD" to "Tarjeta de crédito",
+)
 
 /**
  * US-10 — Pagar cuenta.
@@ -41,6 +55,7 @@ fun PayScreen(
     val result by payVm.result.collectAsState()
     val loading by payVm.loading.collectAsState()
     val error by payVm.error.collectAsState()
+    var paymentMethod by remember { mutableStateOf("CASH") }
 
     // Para cargar las cuotas exigibles tomamos la venta ACTIVE/OVERDUE más reciente y sus cuotas pendientes/vencidas.
     val activeSale = sales.firstOrNull { it.status == "ACTIVE" || it.status == "OVERDUE" }
@@ -96,7 +111,7 @@ fun PayScreen(
                          fontSize = 12.sp, color = CtTextMuted)
                     Spacer(Modifier.height(6.dp))
                     result!!.allocations.forEach { a ->
-                        Text("Cuota ${a.installmentNumber ?: "?"}  →  mora ${formatSoles(a.lateFeeAmount)}, " +
+                        Text("Cuota #${a.installmentId}  →  mora ${formatSoles(a.lateFeeAmount)}, " +
                              "interés ${formatSoles(a.interestAmount)}, capital ${formatSoles(a.capitalAmount)}",
                              fontSize = 12.sp, color = CtText)
                     }
@@ -109,7 +124,7 @@ fun PayScreen(
                     Text("TOTAL EXIGIBLE COMPLETO", color = Color.White.copy(alpha = 0.75f),
                          fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
                     Spacer(Modifier.height(6.dp))
-                    Text(formatSoles(due?.totalAmount ?: 0.0), color = Color.White,
+                    Text(formatSoles(due?.sumOf { it.total } ?: 0.0), color = Color.White,
                          fontSize = 28.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(4.dp))
                     Text("Pendiente según estado de cuenta", color = Color.White.copy(alpha = 0.72f),
@@ -122,18 +137,20 @@ fun PayScreen(
                     if (due == null) {
                         Text("Cargando desglose…", color = CtTextMuted, fontSize = 13.sp)
                     } else {
-                        val cap = due!!.items.sumOf { it.capital }
-                        val intr = due!!.items.sumOf { it.interest }
-                        val mora = due!!.items.sumOf { it.lateFee }
+                        val cap = due!!.sumOf { it.capital }
+                        val intr = due!!.sumOf { it.interest }
+                        val mora = due!!.sumOf { it.lateFee }
                         BreakdownLine("Capital", cap)
                         BreakdownLine("Interés ordinario", intr)
                         BreakdownLine("Mora · interés moratorio", mora, highlight = mora > 0)
                         Spacer(Modifier.height(10.dp))
                         Text("Fecha pactada de pago", color = CtTextMuted, fontSize = 12.sp)
-                        val firstDue = due!!.items.firstOrNull()?.dueDate?.take(10) ?: "Según acuerdo"
+                        val firstDue = due!!.firstOrNull()?.dueDate?.take(10) ?: "Según acuerdo"
                         Text(firstDue, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = CtText)
                     }
                 }
+
+                PaymentMethodPicker(selected = paymentMethod, onSelect = { paymentMethod = it })
 
                 InfoAlert(
                     "Debe pagarse el total exigible completo. No se permiten pagos parciales en la fecha pactada."
@@ -148,11 +165,34 @@ fun PayScreen(
                     onClick = {
                         val p = profile ?: return@CtPrimaryButton
                         val ids = installments.filter { it.status == "PENDING" || it.status == "OVERDUE" }.map { it.id }
-                        if (ids.isNotEmpty()) payVm.confirmPayment(p.id, ids, context)
+                        if (ids.isNotEmpty()) payVm.confirmPayment(p.id, ids, context, paymentMethod)
                     },
-                    enabled = due != null && !loading && (due!!.items.isNotEmpty()),
+                    enabled = due != null && !loading && (due!!.isNotEmpty()),
                     loading = loading,
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PaymentMethodPicker(selected: String, onSelect: (String) -> Unit) {
+    CtCard {
+        Text("Método de pago", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = CtText)
+        Spacer(Modifier.height(10.dp))
+        PAYMENT_METHODS.forEach { (code, label) ->
+            val isSelected = code == selected
+            Row(
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                    .background(if (isSelected) CtPrimarySoft else Color.Transparent)
+                    .clickable { onSelect(code) }.padding(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(label, modifier = Modifier.weight(1f), fontSize = 13.sp, color = CtText)
+                if (isSelected) {
+                    Icon(Icons.Outlined.CheckCircle, contentDescription = null, tint = CtPrimary,
+                         modifier = Modifier.size(18.dp))
+                }
             }
         }
     }
