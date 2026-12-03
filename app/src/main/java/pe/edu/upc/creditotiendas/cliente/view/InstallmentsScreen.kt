@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -11,38 +12,41 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import pe.edu.upc.creditotiendas.cliente.ui.theme.*
 import pe.edu.upc.creditotiendas.cliente.viewmodel.AccountViewModel
 
 /** US-07 — Plan de cuotas con estado real + ayuda contextual. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InstallmentsScreen(
     accountVm: AccountViewModel,
     saleId: Long,
     onBack: () -> Unit,
     onHelp: () -> Unit,
+    onTabSelect: (BottomTab) -> Unit,
 ) {
     val context = LocalContext.current
     val installments by accountVm.installments.collectAsState()
     val loading by accountVm.loading.collectAsState()
 
-    LaunchedEffect(saleId) { accountVm.loadInstallments(saleId, context) }
+    LifecycleResumeEffect(saleId) {
+        accountVm.loadInstallments(saleId, context)
+        onPauseOrDispose { }
+    }
 
     Scaffold(
         topBar = { CtTopBar(title = "Plan de cuotas", showBack = true, onBack = onBack) },
-        bottomBar = {
-            BottomTabBar(current = BottomTab.Credit) { tab ->
-                when (tab) {
-                    BottomTab.Account -> onBack()
-                    BottomTab.Credit  -> Unit
-                    BottomTab.Help    -> onHelp()
-                }
-            }
-        },
+        bottomBar = { BottomTabBar(current = BottomTab.Credit, onSelect = onTabSelect) },
         containerColor = CtBg,
     ) { inner ->
+        PullToRefreshBox(
+            isRefreshing = loading,
+            onRefresh = { accountVm.loadInstallments(saleId, context) },
+            modifier = Modifier.fillMaxSize().padding(inner),
+        ) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(inner).verticalScroll(rememberScrollState())
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp).padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
@@ -110,6 +114,7 @@ fun InstallmentsScreen(
                 Spacer(Modifier.height(10.dp))
                 CtSecondaryButton("Entender método francés", onClick = onHelp)
             }
+        }
         }
     }
 }
