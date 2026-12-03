@@ -1,7 +1,10 @@
 package pe.edu.upc.creditotiendas.cliente.view
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -9,6 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -17,6 +21,16 @@ import androidx.compose.ui.unit.sp
 import pe.edu.upc.creditotiendas.cliente.ui.theme.*
 import pe.edu.upc.creditotiendas.cliente.viewmodel.AccountViewModel
 import pe.edu.upc.creditotiendas.cliente.viewmodel.PaymentViewModel
+
+/** PaymentMethods del backend — mismos nombres del enum, en mayúsculas. */
+private val PAYMENT_METHODS = listOf(
+    "CASH" to "Efectivo",
+    "BANK_TRANSFER" to "Transferencia bancaria",
+    "YAPE" to "Yape",
+    "PLIN" to "Plin",
+    "DEBIT_CARD" to "Tarjeta de débito",
+    "CREDIT_CARD" to "Tarjeta de crédito",
+)
 
 /**
  * US-10 — Pagar cuenta.
@@ -41,6 +55,7 @@ fun PayScreen(
     val result by payVm.result.collectAsState()
     val loading by payVm.loading.collectAsState()
     val error by payVm.error.collectAsState()
+    var paymentMethod by remember { mutableStateOf("CASH") }
 
     // Para cargar las cuotas exigibles tomamos la venta ACTIVE/OVERDUE más reciente y sus cuotas pendientes/vencidas.
     val activeSale = sales.firstOrNull { it.status == "ACTIVE" || it.status == "OVERDUE" }
@@ -135,6 +150,8 @@ fun PayScreen(
                     }
                 }
 
+                PaymentMethodPicker(selected = paymentMethod, onSelect = { paymentMethod = it })
+
                 InfoAlert(
                     "Debe pagarse el total exigible completo. No se permiten pagos parciales en la fecha pactada."
                 )
@@ -148,11 +165,34 @@ fun PayScreen(
                     onClick = {
                         val p = profile ?: return@CtPrimaryButton
                         val ids = installments.filter { it.status == "PENDING" || it.status == "OVERDUE" }.map { it.id }
-                        if (ids.isNotEmpty()) payVm.confirmPayment(p.id, ids, context)
+                        if (ids.isNotEmpty()) payVm.confirmPayment(p.id, ids, context, paymentMethod)
                     },
                     enabled = due != null && !loading && (due!!.isNotEmpty()),
                     loading = loading,
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PaymentMethodPicker(selected: String, onSelect: (String) -> Unit) {
+    CtCard {
+        Text("Método de pago", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = CtText)
+        Spacer(Modifier.height(10.dp))
+        PAYMENT_METHODS.forEach { (code, label) ->
+            val isSelected = code == selected
+            Row(
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                    .background(if (isSelected) CtPrimarySoft else Color.Transparent)
+                    .clickable { onSelect(code) }.padding(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(label, modifier = Modifier.weight(1f), fontSize = 13.sp, color = CtText)
+                if (isSelected) {
+                    Icon(Icons.Outlined.CheckCircle, contentDescription = null, tint = CtPrimary,
+                         modifier = Modifier.size(18.dp))
+                }
             }
         }
     }
