@@ -24,10 +24,11 @@ android {
 
     buildTypes {
         debug {
-            // IP LAN de la PC donde corre el Docker local — funciona desde el emulador
-            // (también ve la LAN del host) y desde un celular físico en la misma WiFi.
-            // Si cambias de red, actualiza esta IP (ipconfig -> adaptador Wi-Fi).
-            buildConfigField("String", "BASE_URL", "\"http://10.222.109.154:8080/\"")
+            // Apunta al backend ya desplegado en Render (mismos datos que verá
+            // release) para correr/demostrar la app sin depender del Docker
+            // local. Para volver a probar contra el backend local, cambia esto
+            // por la IP LAN de tu PC (ej. "http://192.168.1.50:8080/").
+            buildConfigField("String", "BASE_URL", "\"https://credito-tiendas.onrender.com/\"")
         }
         release {
             buildConfigField("String", "BASE_URL", "\"https://credito-tiendas.onrender.com/\"")

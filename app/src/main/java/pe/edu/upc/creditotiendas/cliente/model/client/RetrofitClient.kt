@@ -10,7 +10,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
 object RetrofitClient {
-    /** Debug → backend local (10.0.2.2:8080); Release → backend desplegado. Ver buildTypes en build.gradle.kts. */
+    /** Debug y Release → backend desplegado en Render. Ver buildTypes en build.gradle.kts. */
     val BASE_URL = BuildConfig.BASE_URL
     const val PREFS = "ct_prefs"
     const val KEY_TOKEN = "auth_token"
@@ -22,7 +22,12 @@ object RetrofitClient {
         val logging = HttpLoggingInterceptor().apply { level = HttpLoggingInterceptor.Level.BASIC }
         return OkHttpClient.Builder()
             .connectTimeout(30, TimeUnit.SECONDS)
-            .readTimeout(30, TimeUnit.SECONDS)
+            // Render (plan free) duerme la instancia tras inactividad y la
+            // primera petición que la despierta puede tardar 50+ segundos en
+            // responder — 30s se quedaba corto y la app mostraba error de red
+            // en el primer intento.
+            .readTimeout(60, TimeUnit.SECONDS)
+            .writeTimeout(60, TimeUnit.SECONDS)
             .addInterceptor(logging)
             .addInterceptor(AuthInterceptor(context.applicationContext))
             .build()

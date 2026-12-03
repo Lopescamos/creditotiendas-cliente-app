@@ -76,10 +76,11 @@ GET    /api/v1/credit-profiles/{id}/account-statements         (US-06)
 
 El `BASE_URL` se define por build type (`buildConfigField` en `app/build.gradle.kts`), no como constante fija:
 
-- **debug** → `http://10.0.2.2:8080/` (loopback del host visto desde el emulador, contra tu backend local). Si corres en un dispositivo físico, cambia ese valor a la IP de tu PC en la LAN (ej. `http://192.168.1.50:8080/`).
-- **release** → `https://credito-tiendas.onrender.com/` (backend desplegado).
+- **debug** y **release** → `https://credito-tiendas.onrender.com/` (backend ya desplegado, con datos reales). Para probar contra un backend local en vez del desplegado, cambia el `BASE_URL` de `debug` en `app/build.gradle.kts` por la IP de tu PC en la LAN (ej. `http://192.168.1.50:8080/`) o `http://10.0.2.2:8080/` si es el emulador contra el host.
 
-El tráfico cleartext (HTTP, no HTTPS) solo está permitido en la variante **debug** (`network_security_config` en `src/debug/res/xml/`); release exige HTTPS.
+El tráfico cleartext (HTTP, no HTTPS) solo está permitido en la variante **debug** (`network_security_config` en `src/debug/res/xml/`), para cuando apuntas a un backend local; release exige HTTPS siempre.
+
+Render (plan free) duerme la instancia tras un rato sin tráfico — la primera petición después de eso puede tardar varias decenas de segundos en responder mientras despierta. `RetrofitClient` ya usa timeouts de 60s para tolerarlo, pero si la pantalla tarda en cargar la primera vez que abres la app, es eso, no un bug.
 
 ### Requisitos
 - Android Studio Ladybug o más reciente
