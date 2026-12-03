@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -11,10 +12,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import pe.edu.upc.creditotiendas.cliente.ui.theme.*
 import pe.edu.upc.creditotiendas.cliente.viewmodel.AccountViewModel
 
 /** US-06 — Mis estados de cuenta mensuales. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StatementsScreen(
     accountVm: AccountViewModel,
@@ -25,16 +28,22 @@ fun StatementsScreen(
     val statements by accountVm.statements.collectAsState()
     val loading by accountVm.loading.collectAsState()
 
-    LaunchedEffect(profile?.id) {
+    LifecycleResumeEffect(profile?.id) {
         val p = profile; if (p != null) accountVm.loadStatements(p.id, context)
+        onPauseOrDispose { }
     }
 
     Scaffold(
         topBar = { CtTopBar(title = "Estados de cuenta", showBack = true, onBack = onBack) },
         containerColor = CtBg,
     ) { inner ->
+        PullToRefreshBox(
+            isRefreshing = loading,
+            onRefresh = { val p = profile; if (p != null) accountVm.loadStatements(p.id, context) },
+            modifier = Modifier.fillMaxSize().padding(inner),
+        ) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(inner).verticalScroll(rememberScrollState())
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp).padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -70,6 +79,7 @@ fun StatementsScreen(
                     }
                 }
             }
+        }
         }
     }
 }

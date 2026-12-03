@@ -10,6 +10,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -19,11 +20,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import pe.edu.upc.creditotiendas.cliente.model.beans.InstallmentResponse
 import pe.edu.upc.creditotiendas.cliente.ui.theme.*
 import pe.edu.upc.creditotiendas.cliente.viewmodel.AccountViewModel
 import pe.edu.upc.creditotiendas.cliente.viewmodel.AuthViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MyAccountScreen(
     accountVm: AccountViewModel,
@@ -32,7 +35,7 @@ fun MyAccountScreen(
     onPay: () -> Unit,
     onRequest: () -> Unit,
     onStatements: () -> Unit,
-    onHelp: () -> Unit,
+    onTabSelect: (BottomTab) -> Unit,
     onSignOut: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -44,7 +47,13 @@ fun MyAccountScreen(
 
     val name = remember { AuthViewModel.savedUserName(context) ?: "Cliente" }
 
-    LaunchedEffect(Unit) { accountVm.loadProfiles(context) }
+    // Se recarga cada vez que la pantalla vuelve a primer plano (no solo al entrar
+    // la primera vez), para reflejar cambios hechos desde el comercio (ej. una
+    // solicitud aprobada) sin que el cliente tenga que cerrar y abrir la app.
+    LifecycleResumeEffect(Unit) {
+        accountVm.loadProfiles(context)
+        onPauseOrDispose { }
+    }
 
     // Totales derivados de ventas activas: el backend ya expone availableCredit por perfil,
     // así que el saldo pendiente = creditLimit - availableCredit.
@@ -52,19 +61,16 @@ fun MyAccountScreen(
 
     Scaffold(
         topBar = { CtTopBar(title = "Mi cuenta", initials = name.firstOrNull()?.toString()) },
-        bottomBar = {
-            BottomTabBar(current = BottomTab.Account, onSelect = { tab ->
-                when (tab) {
-                    BottomTab.Account -> Unit
-                    BottomTab.Credit  -> onRequest()
-                    BottomTab.Help    -> onHelp()
-                }
-            })
-        },
+        bottomBar = { BottomTabBar(current = BottomTab.Account, onSelect = onTabSelect) },
         containerColor = CtBg,
     ) { inner ->
+        PullToRefreshBox(
+            isRefreshing = loading,
+            onRefresh = { accountVm.loadProfiles(context) },
+            modifier = Modifier.fillMaxSize().padding(inner),
+        ) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(inner).verticalScroll(rememberScrollState())
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp).padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
@@ -154,6 +160,7 @@ fun MyAccountScreen(
             TextButton(onClick = onSignOut, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                 Text("Cerrar sesión", color = CtTextMuted, fontSize = 13.sp)
             }
+        }
         }
     }
 }

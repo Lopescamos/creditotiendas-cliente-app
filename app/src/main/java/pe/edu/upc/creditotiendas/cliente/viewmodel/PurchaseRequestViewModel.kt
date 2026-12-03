@@ -56,10 +56,12 @@ class PurchaseRequestViewModel(private val webService: WebService? = null) : Vie
 
     fun loadCatalog(storeId: Long, context: Context) {
         viewModelScope.launch {
+            _loading.value = true
             try {
                 val resp = service(context).storeCatalog(storeId)
                 if (resp.isSuccessful) _catalog.value = resp.body().orEmpty().filter { it.active }
             } catch (_: Exception) {}
+            finally { _loading.value = false }
         }
     }
 

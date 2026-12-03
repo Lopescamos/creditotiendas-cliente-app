@@ -51,3 +51,25 @@ para instanciar `AuthViewModel`, `AccountViewModel`,
   arranca, navega entre las 7 features y respeta UF-01 a UF-07.
 - Pendientes del backlog (`state/pendientes.md`) siguen tal cual:
   push, pantalla dedicada US-09, retry de red, soporte offline.
+
+## Fix — tab bar inferior (post-cierre de rama)
+
+Cada pantalla decidía por su cuenta qué hacer al tocar un tab del
+`BottomTabBar`, y la lógica era inconsistente: `HelpScreen` hacía
+`onBack()` para cualquier tab que no fuera el propio, `PayScreen`
+hacía lo mismo con el tab de Ayuda en vez de navegar a Ayuda, y
+`EligibilityScreen` no hacía nada. Resultado: el usuario podía
+quedarse sin forma de volver a un tab anterior.
+
+Se centralizó en `AppNavigation()` (`Navigate.kt`) una función
+`selectTab(current, tab)` única: navega al destino fijo de cada tab
+(`Account` → `HOME`, `Credit` → `REQUEST_ELIGIBILITY`, `Help` → `HELP`)
+con `popUpTo(Routes.HOME) { inclusive = false } + launchSingleTop`,
+y no hace nada si ya estás en ese tab. Cada pantalla con
+`BottomTabBar` (`MyAccountScreen`, `EligibilityScreen`,
+`InstallmentsScreen`, `PayScreen`, `HelpScreen`) ahora solo recibe un
+`onTabSelect: (BottomTab) -> Unit` y lo reenvía — ya no decide nada
+por su cuenta. Efecto secundario esperado y aceptado: cambiar de tab
+ya no apila pantallas (p. ej. ir de "Plan de cuotas" a "Ayuda" ya no
+deja "Plan de cuotas" debajo en el back stack) — es el comportamiento
+estándar de una bottom nav, no un breadcrumb.

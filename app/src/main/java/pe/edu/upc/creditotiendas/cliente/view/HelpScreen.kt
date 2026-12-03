@@ -14,10 +14,10 @@ import pe.edu.upc.creditotiendas.cliente.ui.theme.*
 
 /** US-15 — Ayuda financiera. Contenido estático. */
 @Composable
-fun HelpScreen(onBack: () -> Unit) {
+fun HelpScreen(onBack: () -> Unit, onTabSelect: (BottomTab) -> Unit) {
     Scaffold(
         topBar = { CtTopBar(title = "Ayuda", showBack = true, onBack = onBack) },
-        bottomBar = { BottomTabBar(current = BottomTab.Help) { if (it != BottomTab.Help) onBack() } },
+        bottomBar = { BottomTabBar(current = BottomTab.Help, onSelect = onTabSelect) },
         containerColor = CtBg,
     ) { inner ->
         Column(

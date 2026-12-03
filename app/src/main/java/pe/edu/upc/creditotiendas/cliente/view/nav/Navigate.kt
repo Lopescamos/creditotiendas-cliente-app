@@ -42,6 +42,24 @@ fun AppNavigation() {
     val signedIn by authVm.signedIn.collectAsState()
     val startDestination = if (signedIn) Routes.HOME else Routes.LOGIN
 
+    // Única fuente de verdad para el tab bar de abajo: sea cual sea la pantalla
+    // actual, tocar un tab siempre aterriza en el mismo destino de ese tab,
+    // vaciando el back stack hasta HOME. Antes cada pantalla decidía esto por
+    // su cuenta (algunas hacían popBackStack() sin importar el tab tocado), lo
+    // que dejaba al usuario sin forma de volver a un tab anterior.
+    fun selectTab(current: BottomTab, tab: BottomTab) {
+        if (tab == current) return
+        val target = when (tab) {
+            BottomTab.Account -> Routes.HOME
+            BottomTab.Credit -> Routes.REQUEST_ELIGIBILITY
+            BottomTab.Help -> Routes.HELP
+        }
+        navController.navigate(target) {
+            popUpTo(Routes.HOME) { inclusive = false }
+            launchSingleTop = true
+        }
+    }
+
     NavHost(navController = navController, startDestination = startDestination) {
 
         composable(Routes.LOGIN) {
@@ -63,7 +81,7 @@ fun AppNavigation() {
                 onPay = { navController.navigate(Routes.PAY) },
                 onRequest = { navController.navigate(Routes.REQUEST_ELIGIBILITY) },
                 onStatements = { navController.navigate(Routes.STATEMENTS) },
-                onHelp = { navController.navigate(Routes.HELP) },
+                onTabSelect = { tab -> selectTab(BottomTab.Account, tab) },
                 onSignOut = {
                     authVm.signOut(context)
                     navController.navigate(Routes.LOGIN) { popUpTo(0) }
@@ -78,6 +96,7 @@ fun AppNavigation() {
                 saleId = saleId,
                 onBack = { navController.popBackStack() },
                 onHelp = { navController.navigate(Routes.HELP) },
+                onTabSelect = { tab -> selectTab(BottomTab.Credit, tab) },
             )
         }
 
@@ -87,6 +106,7 @@ fun AppNavigation() {
                 requestVm = requestVm,
                 onContinue = { navController.navigate(Routes.REQUEST_CATALOG) },
                 onBack = { navController.popBackStack() },
+                onTabSelect = { tab -> selectTab(BottomTab.Credit, tab) },
             )
         }
 
@@ -117,6 +137,7 @@ fun AppNavigation() {
                     navController.popBackStack(Routes.HOME, inclusive = false)
                 },
                 onBack = { navController.popBackStack() },
+                onTabSelect = { tab -> selectTab(BottomTab.Credit, tab) },
             )
         }
 
@@ -128,7 +149,10 @@ fun AppNavigation() {
         }
 
         composable(Routes.HELP) {
-            HelpScreen(onBack = { navController.popBackStack() })
+            HelpScreen(
+                onBack = { navController.popBackStack() },
+                onTabSelect = { tab -> selectTab(BottomTab.Help, tab) },
+            )
         }
     }
 }
