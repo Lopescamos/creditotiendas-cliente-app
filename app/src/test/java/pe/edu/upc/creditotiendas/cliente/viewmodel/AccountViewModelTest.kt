@@ -36,10 +36,10 @@ class AccountViewModelTest {
 
     private fun ctx(): Context = mock()
 
-    private fun profile(id: Long, storeId: Long) = CreditProfileResponse(
+    private fun profile(id: Long, storeId: Long, storeName: String? = null) = CreditProfileResponse(
         id = id, userId = 1L,
         clientFullName = "Cliente", clientEmail = "cliente@example.com",
-        storeId = storeId,
+        storeId = storeId, storeName = storeName,
         interestRate = 0.02, rateType = "EFFECTIVE",
         capitalizationPeriod = "MONTHLY", lateInterestRate = 0.05,
         lateInterestRateType = "EFFECTIVE", currencyId = 1L,
@@ -107,6 +107,26 @@ class AccountViewModelTest {
         assertTrue(vm.error.value!!.contains("500"))
         assertFalse(vm.loading.value)
         assertTrue(vm.profiles.value.isEmpty())
+    }
+
+    @Test fun `loadProfiles expone storeName cuando el backend lo envia, y null cuando no`() = runTest(dispatcher) {
+        val p1 = profile(1L, 10L, storeName = "Ferretería El Clavo")
+        val p2 = profile(2L, 20L) // storeName null — perfil "viejo" sin el campo nuevo
+        val service: WebService = mock {
+            onBlocking { myCreditProfiles() } doReturn Response.success(listOf(p1, p2))
+            onBlocking { creditSalesByProfile(any()) } doReturn Response.success(emptyList())
+            onBlocking { paymentsByProfile(any()) } doReturn Response.success(emptyList())
+        }
+        val vm = AccountViewModel(service)
+
+        vm.loadProfiles(ctx())
+        advanceUntilIdle()
+
+        // La vista hace el fallback a "Tienda {storeId}" cuando storeName es null; el
+        // ViewModel solo debe propagar el DTO tal cual, sin perder ni inventar el campo.
+        assertEquals("Ferretería El Clavo", vm.selectedProfile.value?.storeName)
+        assertNull(vm.profiles.value[1].storeName)
+        assertEquals(20L, vm.profiles.value[1].storeId)
     }
 
     @Test fun `loadProfiles con excepcion de red no se queda en loading`() = runTest(dispatcher) {
