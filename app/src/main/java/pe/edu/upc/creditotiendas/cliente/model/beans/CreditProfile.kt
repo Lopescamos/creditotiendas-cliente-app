@@ -6,6 +6,7 @@ data class CreditProfileResponse(
     val clientFullName: String?,
     val clientEmail: String?,
     val storeId: Long,
+    val storeName: String?,
     val interestRate: Double,
     val rateType: String?,                  // NOMINAL | EFFECTIVE
     val capitalizationPeriod: String?,

@@ -182,7 +182,7 @@ private fun ProfileSelector(
                     .clickable { onSelect(p) }.padding(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Tienda ${p.storeId}", modifier = Modifier.weight(1f), fontSize = 13.sp)
+                Text(p.storeName ?: "Tienda ${p.storeId}", modifier = Modifier.weight(1f), fontSize = 13.sp)
                 Text(formatSoles(p.availableCredit), color = CtPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
             }
         }

@@ -96,7 +96,7 @@ fun PayScreen(
         ) {
             Spacer(Modifier.height(4.dp))
             Text("Pagar cuenta", fontWeight = FontWeight.Bold, fontSize = 24.sp, color = CtText)
-            Text("Cliente ${profile?.clientFullName ?: ""} · Tienda ${profile?.storeId ?: ""}",
+            Text("Cliente ${profile?.clientFullName ?: ""} · ${profile?.storeName ?: profile?.storeId?.let { "Tienda $it" } ?: ""}",
                 color = CtTextMuted, fontSize = 13.sp)
 
             if (result != null) {
