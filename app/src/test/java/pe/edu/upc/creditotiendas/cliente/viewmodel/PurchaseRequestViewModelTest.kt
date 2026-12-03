@@ -81,10 +81,10 @@ class PurchaseRequestViewModelTest {
         assertTrue(e.failures.orEmpty().isEmpty())
     }
 
-    @Test fun `elegibilidad — primera compra no pagada a tiempo bloquea`() = runTest(dispatcher) {
+    @Test fun `elegibilidad — ninguna compra pagada a tiempo bloquea`() = runTest(dispatcher) {
         val service: WebService = mock {
             onBlocking { checkEligibility(any()) } doReturn Response.success(
-                eligibility(eligible = false, failures = listOf("FIRST_SALE_NOT_PAID_ON_TIME"))
+                eligibility(eligible = false, failures = listOf("NO_SALE_PAID_ON_TIME"))
             )
         }
         val vm = PurchaseRequestViewModel(service)
@@ -94,7 +94,7 @@ class PurchaseRequestViewModelTest {
 
         val e = vm.eligibility.value!!
         assertFalse(e.eligible)
-        assertTrue(e.failures!!.contains("FIRST_SALE_NOT_PAID_ON_TIME"))
+        assertTrue(e.failures!!.contains("NO_SALE_PAID_ON_TIME"))
     }
 
     @Test fun `elegibilidad — cuotas vencidas impagas bloquea`() = runTest(dispatcher) {
@@ -111,12 +111,23 @@ class PurchaseRequestViewModelTest {
     @Test fun `elegibilidad — fuera del limite bloquea`() = runTest(dispatcher) {
         val service: WebService = mock {
             onBlocking { checkEligibility(any()) } doReturn Response.success(
-                eligibility(eligible = false, failures = listOf("INSUFFICIENT_AVAILABLE_CREDIT"))
+                eligibility(eligible = false, failures = listOf("AMOUNT_EXCEEDS_AVAILABLE_CREDIT"))
             )
         }
         val vm = PurchaseRequestViewModel(service)
         vm.checkEligibility(1L, ctx()); advanceUntilIdle()
         assertFalse(vm.eligibility.value!!.eligible)
+    }
+
+    @Test fun `elegibilidad — puede acumular mas de una falla a la vez`() = runTest(dispatcher) {
+        val service: WebService = mock {
+            onBlocking { checkEligibility(any()) } doReturn Response.success(
+                eligibility(eligible = false, failures = listOf("HAS_OVERDUE_INSTALLMENTS", "AMOUNT_EXCEEDS_AVAILABLE_CREDIT"))
+            )
+        }
+        val vm = PurchaseRequestViewModel(service)
+        vm.checkEligibility(1L, ctx()); advanceUntilIdle()
+        assertEquals(2, vm.eligibility.value!!.failures!!.size)
     }
 
     // ===== Catálogo: solo activos =====

@@ -101,12 +101,12 @@ fun EligibilityScreen(
     }
 }
 
-/** El backend solo devuelve códigos (ej. "HAS_OVERDUE_INSTALLMENTS"); los traducimos a un texto legible. */
+/** EligibilityFailures del backend (confirmado contra el real) — las traducimos a texto legible. */
 private fun humanizeFailure(code: String): String = when (code) {
-    "HAS_OVERDUE_INSTALLMENTS" -> "Tienes cuotas vencidas"
     "PROFILE_INACTIVE" -> "Tu perfil de crédito no está activo"
-    "FIRST_SALE_NOT_PAID_ON_TIME" -> "Tu primera compra no fue pagada a tiempo"
-    "INSUFFICIENT_AVAILABLE_CREDIT", "CREDIT_LIMIT_EXCEEDED" -> "No tienes crédito disponible suficiente"
+    "NO_SALE_PAID_ON_TIME" -> "Aún no tienes una compra pagada a tiempo"
+    "HAS_OVERDUE_INSTALLMENTS" -> "Tienes cuotas vencidas"
+    "AMOUNT_EXCEEDS_AVAILABLE_CREDIT" -> "No tienes crédito disponible suficiente"
     else -> code.replace('_', ' ').lowercase().replaceFirstChar { it.uppercase() }
 }
 
