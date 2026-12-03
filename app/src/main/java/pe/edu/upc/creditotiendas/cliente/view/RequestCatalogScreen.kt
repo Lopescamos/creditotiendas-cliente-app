@@ -10,6 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material3.*
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -18,11 +19,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import pe.edu.upc.creditotiendas.cliente.ui.theme.*
 import pe.edu.upc.creditotiendas.cliente.viewmodel.AccountViewModel
 import pe.edu.upc.creditotiendas.cliente.viewmodel.PurchaseRequestViewModel
 
 /** US-08 — Elegir productos del catálogo activo de la tienda. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RequestCatalogScreen(
     accountVm: AccountViewModel,
@@ -34,9 +37,11 @@ fun RequestCatalogScreen(
     val profile by accountVm.selectedProfile.collectAsState()
     val catalog by requestVm.catalog.collectAsState()
     val cart by requestVm.cart.collectAsState()
+    val loading by requestVm.loading.collectAsState()
 
-    LaunchedEffect(profile?.storeId) {
+    LifecycleResumeEffect(profile?.storeId) {
         val p = profile; if (p != null) requestVm.loadCatalog(p.storeId, context)
+        onPauseOrDispose { }
     }
 
     val total = cart.sumOf { it.subtotal }
@@ -68,8 +73,13 @@ fun RequestCatalogScreen(
             }
         },
     ) { inner ->
+        PullToRefreshBox(
+            isRefreshing = loading,
+            onRefresh = { val p = profile; if (p != null) requestVm.loadCatalog(p.storeId, context) },
+            modifier = Modifier.fillMaxSize().padding(inner),
+        ) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(inner).verticalScroll(rememberScrollState())
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -119,6 +129,7 @@ fun RequestCatalogScreen(
                     }
                 }
             }
+        }
         }
     }
 }
