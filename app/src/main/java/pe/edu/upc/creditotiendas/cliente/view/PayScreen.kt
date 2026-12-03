@@ -9,6 +9,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.*
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -18,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import pe.edu.upc.creditotiendas.cliente.ui.theme.*
 import pe.edu.upc.creditotiendas.cliente.viewmodel.AccountViewModel
 import pe.edu.upc.creditotiendas.cliente.viewmodel.PaymentViewModel
@@ -40,12 +42,14 @@ private val PAYMENT_METHODS = listOf(
  *  - Pago íntegro obligatorio (no se permiten parciales).
  *  - El backend aplica prelación mora → interés → capital.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PayScreen(
     accountVm: AccountViewModel,
     payVm: PaymentViewModel,
     onDone: () -> Unit,
     onBack: () -> Unit,
+    onTabSelect: (BottomTab) -> Unit,
 ) {
     val context = LocalContext.current
     val profile by accountVm.selectedProfile.collectAsState()
@@ -60,6 +64,10 @@ fun PayScreen(
     // Para cargar las cuotas exigibles tomamos la venta ACTIVE/OVERDUE más reciente y sus cuotas pendientes/vencidas.
     val activeSale = sales.firstOrNull { it.status == "ACTIVE" || it.status == "OVERDUE" }
 
+    LifecycleResumeEffect(profile?.id) {
+        val p = profile; if (p != null) accountVm.loadSales(p.id, context)
+        onPauseOrDispose { }
+    }
     LaunchedEffect(activeSale?.id) {
         if (activeSale != null) accountVm.loadInstallments(activeSale.id, context)
     }
@@ -73,19 +81,16 @@ fun PayScreen(
 
     Scaffold(
         topBar = { CtTopBar(title = "Mi cuenta", showBack = true, onBack = onBack) },
-        bottomBar = {
-            BottomTabBar(current = BottomTab.Credit) { tab ->
-                when (tab) {
-                    BottomTab.Account -> onBack()
-                    BottomTab.Credit  -> Unit
-                    BottomTab.Help    -> onBack()
-                }
-            }
-        },
+        bottomBar = { BottomTabBar(current = BottomTab.Credit, onSelect = onTabSelect) },
         containerColor = CtBg,
     ) { inner ->
+        PullToRefreshBox(
+            isRefreshing = loading,
+            onRefresh = { val p = profile; if (p != null) accountVm.loadSales(p.id, context) },
+            modifier = Modifier.fillMaxSize().padding(inner),
+        ) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(inner).verticalScroll(rememberScrollState())
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp).padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
@@ -171,6 +176,7 @@ fun PayScreen(
                     loading = loading,
                 )
             }
+        }
         }
     }
 }
